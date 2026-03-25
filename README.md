@@ -20,35 +20,31 @@ This is done iteratively, halving the number of steps each round.
 
 ## Notation
 
-- \( x \sim \mathcal{D} \): data sample  
-- \( \varepsilon \sim \mathcal{N}(0, I) \): noise  
-- \( z_t = (1 - t)x + t\varepsilon \): noisy input  
-- \( u_\theta(z_t, t) \): predicted velocity  
-- \( N \): number of sampling steps  
+- x ~ D : data sample  
+- ε ~ N(0, I) : noise  
+- z<sub>t</sub> = (1 - t)x + tε : noisy input  
+- u<sub>θ</sub>(z<sub>t</sub>, t) : predicted velocity  
+- N : number of sampling steps  
 
 ---
 
 ## Training Procedure (One Round)
 
-At each round, the student learns to reduce steps from \( N \to N/2 \).
+At each round, the student learns to reduce steps from N → N/2.
 
 ### 1. Sample time step
 
-\[
-i \sim \text{Uniform} \{1, ..., N\}
-\]
+i ~ Uniform {1, ..., N}  
 
-\[
-t = \frac{i}{N}, \quad t' = \frac{i-1}{N}, \quad t_{\text{mid}} = \frac{t + t'}{2}
-\]
+t = i / N  
+t' = (i - 1) / N  
+t<sub>mid</sub> = (t + t') / 2  
 
 ---
 
 ### 2. Generate noisy input
 
-\[
-z_t = (1 - t)x + t\varepsilon
-\]
+z<sub>t</sub> = (1 - t)x + tε  
 
 ---
 
@@ -56,13 +52,9 @@ z_t = (1 - t)x + t\varepsilon
 
 Teacher performs **two small steps**:
 
-\[
-z_{\text{mid}} = z_t + (t_{\text{mid}} - t)\, u_{\text{teacher}}(z_t, t)
-\]
+z<sub>mid</sub> = z<sub>t</sub> + (t<sub>mid</sub> - t) · u<sub>teacher</sub>(z<sub>t</sub>, t)  
 
-\[
-z_{\text{target}} = z_{\text{mid}} + (t' - t_{\text{mid}})\, u_{\text{teacher}}(z_{\text{mid}}, t_{\text{mid}})
-\]
+z<sub>target</sub> = z<sub>mid</sub> + (t' - t<sub>mid</sub>) · u<sub>teacher</sub>(z<sub>mid</sub>, t<sub>mid</sub>)  
 
 ---
 
@@ -70,17 +62,13 @@ z_{\text{target}} = z_{\text{mid}} + (t' - t_{\text{mid}})\, u_{\text{teacher}}(
 
 Student predicts in **one step**:
 
-\[
-z_{\text{student}} = z_t + (t' - t)\, u_\theta(z_t, t, t')
-\]
+z<sub>student</sub> = z<sub>t</sub> + (t' - t) · u<sub>θ</sub>(z<sub>t</sub>, t, t')  
 
 ---
 
 ### 5. Training objective
 
-\[
-\mathcal{L} = \| z_{\text{student}} - z_{\text{target}} \|_2^2
-\]
+L = || z<sub>student</sub> - z<sub>target</sub> ||²  
 
 ---
 
@@ -91,9 +79,7 @@ After training converges:
 - Student becomes the new teacher  
 - Number of steps is halved  
 
-\[
-N \leftarrow \frac{N}{2}
-\]
+N ← N / 2  
 
 ---
 
@@ -116,19 +102,15 @@ N \leftarrow \frac{N}{2}
 
 At each round, the student learns:
 
-\[
-\text{Two small denoising steps} \;\approx\; \text{One larger step}
-\]
-
-This allows us to progressively compress the diffusion process from **1000 steps → few steps → even 1 step**.
+Two small denoising steps ≈ One larger step  
 
 ---
 
 ## Why This Works
 
-- The teacher provides **accurate multi-step targets**
-- The student learns **larger step transitions**
-- Repeating this process builds a **fast sampler**
+- The teacher provides accurate multi-step targets  
+- The student learns larger step transitions  
+- Repeating this process builds a fast sampler  
 
 ---
 
